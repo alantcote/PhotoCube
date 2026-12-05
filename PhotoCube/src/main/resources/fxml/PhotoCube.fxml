@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.AmbientLight?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.PerspectiveCamera?>
+<?import javafx.scene.PointLight?>
+<?import javafx.scene.Scene?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ButtonBar?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.shape.Box?>
+
+<Scene fx:id="scene" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.github.alantcote.photocube.PhotoCubeController">
+   <root>
+      <AnchorPane>
+         <children>
+            <BorderPane prefHeight="900.0" prefWidth="900.0">
+               <bottom>
+                  <HBox fx:id="secsPerRevHBox" prefWidth="200.0" BorderPane.alignment="CENTER">
+                     <children>
+                        <Label fx:id="secsPerRevLabel" text="Seconds per revolution: " />
+                        <Slider fx:id="secsPerRevSlider" blockIncrement="5.0" majorTickUnit="10.0" maxWidth="1.7976931348623157E308" minWidth="-Infinity" prefWidth="150.0" showTickLabels="true" showTickMarks="true" value="15.0" />
+                     </children>
+                  </HBox>
+               </bottom>
+               <top>
+                  <ButtonBar BorderPane.alignment="CENTER">
+                    <buttons>
+                      <Button fx:id="rotateButton" mnemonicParsing="false" text="Start Rotation" />
+                        <Button fx:id="stopRotationButton" mnemonicParsing="false" text="Stop Rotation" />
+                        <Button fx:id="imageChooserButton" mnemonicParsing="false" text="Open Image chooser" />
+                    </buttons>
+                  </ButtonBar>
+               </top>
+               <center>
+                  <Group fx:id="root3D" autoSizeChildren="false" BorderPane.alignment="CENTER">
+                     <children>
+                        <AmbientLight fx:id="ambientLight" lightOn="true">
+                           <color>
+                              <Color red="0.7529411911964417" green="0.7529411911964417" blue="0.7529411911964417" />
+                           </color>
+                        </AmbientLight>
+                        <PerspectiveCamera fx:id="perspectiveCamera" farClip="10000.0" />
+                        <PointLight fx:id="pointLight" lightOn="true" />
+                        <Box fx:id="cube" depth="400.0" height="400.0" width="400.0" />
+                     </children>
+                     <BorderPane.margin>
+                        <Insets bottom="50.0" left="50.0" right="50.0" top="50.0" />
+                     </BorderPane.margin>
+                  </Group>
+               </center>
+            </BorderPane>
+         </children>
+      </AnchorPane>
+   </root>
+</Scene>

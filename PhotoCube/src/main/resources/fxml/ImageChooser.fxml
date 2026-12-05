@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Scene?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TreeView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+
+<Scene fx:id="chooserScene" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.github.alantcote.photocube.ImageChooserController">
+   <root>
+      <AnchorPane id="AnchorPane">
+         <children>
+            <BorderPane fx:id="borderPane">
+               <top>
+                  <HBox BorderPane.alignment="CENTER">
+                     <children>
+                        <Label text="Select directories to search for images ...">
+                           <font>
+                              <Font name="System Bold" size="12.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+               </top>
+               <center>
+                  <TreeView fx:id="dirChooserTree" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="300.0" BorderPane.alignment="CENTER" />
+               </center>
+               <bottom>
+                  <HBox BorderPane.alignment="CENTER">
+                     <children>
+                        <Button fx:id="okButton" mnemonicParsing="false" text="OK" />
+                     </children>
+                  </HBox>
+               </bottom>
+            </BorderPane>
+         </children>
+      </AnchorPane>
+   </root>
+</Scene>
