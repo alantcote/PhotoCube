@@ -3,6 +3,7 @@ package io.github.alantcote.photocube;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javafx.application.Application;
 import javafx.beans.property.DoubleProperty;
@@ -23,14 +24,15 @@ import javafx.scene.image.Image;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.PickResult;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Material;
 import javafx.scene.paint.PhongMaterial;
 import javafx.scene.shape.Box;
 import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
-//FIXME: Why do no images display?
 public class PhotoCube extends Application {
 	/*
 	 * Want image chooser, image duration (UI), display of active image paths
@@ -52,14 +54,15 @@ public class PhotoCube extends Application {
 
 	protected Cube cube = new Cube(200);
 	protected CubeRotator cubeRotator = null;
+	protected FaceReplacementAnimator faceReplacementAnimator;
+	protected ConcurrentHashMap<CubeFace, Path> faceToPathMap =
+		(ConcurrentHashMap<CubeFace, Path>)
+		new ConcurrentHashMap<CubeFace, Path>();
 	protected ImageChooser imageChooser = null;
 	protected Path[] imagePaths;
-	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
-
 	protected PhotoCubeController photoCubeController;
-
-	protected FaceReplacementAnimator faceReplacementAnimator;
-
+	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
+	
 	@Override
 	public void start(Stage stage) {
 		displayJavaVersionInfo();
@@ -86,6 +89,28 @@ public class PhotoCube extends Application {
 
 		// Create the cube
 		cube = createCube();
+		
+		// add a tooltip to the cube
+		Tooltip tip = new Tooltip();
+		tip.setShowDelay(new Duration(300));
+
+		cube.setOnMouseMoved(e -> {
+		    PickResult pick = e.getPickResult();
+		    Node pickNode = pick.getIntersectedNode();
+		    
+		    if (pickNode != null) {
+		        // Map the intersected face / texture coordinate / node
+		        // to the corresponding File or Path that you stored earlier
+		    	if (pickNode instanceof CubeFace) {
+		    		CubeFace face = (CubeFace) pickNode;
+			        Path source = getSourceForFace(face);
+			        
+			        tip.setText(source != null ? source.toString() : "");
+		    	}
+		    	
+		        Tooltip.install(cube, tip);   // or install on the specific node
+		    }
+		});
 
 		// remove box from the scene graph
 		Box box = photoCubeController.getCube();
@@ -185,6 +210,16 @@ public class PhotoCube extends Application {
 		faceReplacementAnimator =
 				new FaceReplacementAnimator(new ImageReplacer());
 		faceReplacementAnimator.start();
+	}
+
+	protected Path getSourceForFace(CubeFace face) {
+		Path result = null;
+		
+		if (face != null) {
+			result = faceToPathMap.get(face);
+		}
+		
+		return result;
 	}
 
 	/**
@@ -470,6 +505,9 @@ public class PhotoCube extends Application {
 
 			//			face.materialProperty().set(pm);
 			face.setMaterial(pm);
+			
+			// keep track
+			faceToPathMap.put(face, imagePath);
 
 			// check to make sure the material got set
 			if (pm != face.getMaterial()) {
@@ -485,6 +523,9 @@ public class PhotoCube extends Application {
 						(WritableImage) existingImage;
 				copyImagePixelsToWritableImage(
 						image, existingWritableImage);
+				
+				// keep track
+				faceToPathMap.put(face, imagePath);
 			}
 		}
 
