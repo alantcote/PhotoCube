@@ -55,7 +55,7 @@ public class ImageChooserController {
         	"fx:id=\"okButton\" was not injected: check your FXML file 'ImageChooser.fxml'.";
 
         // install a custom TreeView into the UI hierarchy
-		PathTreeItem rootPathTreeItem = new PathTreeItem(null);
+		PathTreeItem rootPathTreeItem = new PathTreeItem(null, chooserScene);
 
 		dirChooserTree = new PathTreeView(rootPathTreeItem);
 		dirChooserTree.getSelectionModel().setSelectionMode(

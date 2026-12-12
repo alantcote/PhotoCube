@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.LinkedList;
 
 import io.github.alantcote.fxutilities.javafx.scene.control.PathTreeItem;
 import io.github.alantcote.fxutilities.javafx.scene.control.PathTreeView;
@@ -104,7 +105,7 @@ public class ImageChooser {
 	 * Create a PathTreeView with the filesystems root at its root.
 	 */
 	protected void createPathTree() {
-		PathTreeItem rootPathTreeItem = new PathTreeItem(null);
+		PathTreeItem rootPathTreeItem = new PathTreeItem(null, scene);
 
 		dirChooserTree = new PathTreeView(rootPathTreeItem);
 		dirChooserTree.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
@@ -146,21 +147,24 @@ public class ImageChooser {
 	 * @throws IOException if Files.walkFileTree throws one.
 	 */
 	protected Collection<Path> harvestFiles(Path[] selectedPathArray) throws IOException {
-		Collection<Path> allFilePaths = null; // collection of found files
+		// collection of found files
+		Collection<Path> allFilePaths = new LinkedList<Path>();
 
-		for (Path aPath : selectedPathArray) {
-			PathSearchVisitor pathSearchVisitor = newPathSearchVisitor();
+		if (selectedPathArray != null && selectedPathArray.length > 0) {
+			for (Path aPath : selectedPathArray) {
+				PathSearchVisitor pathSearchVisitor = newPathSearchVisitor();
 
-			Files.walkFileTree(aPath, pathSearchVisitor);
+				Files.walkFileTree(aPath, pathSearchVisitor);
 
-			Collection<Path> filePaths = pathSearchVisitor.getFiles();
+				Collection<Path> filePaths = pathSearchVisitor.getFiles();
 
-			if (allFilePaths == null) {
-				allFilePaths = filePaths;
-			} else {
-				allFilePaths.addAll(filePaths);
+				if (allFilePaths == null) {
+					allFilePaths = filePaths;
+				} else {
+					allFilePaths.addAll(filePaths);
+				}
+
 			}
-
 		}
 
 		return allFilePaths;

@@ -5,6 +5,7 @@ module io.github.alantcote.photocube {
 	requires fxutilities;
 	requires javafx.graphics;
 	requires javafx.base;
+	requires java.desktop;
     opens io.github.alantcote.photocube to javafx.fxml;
     exports io.github.alantcote.photocube;
 }
