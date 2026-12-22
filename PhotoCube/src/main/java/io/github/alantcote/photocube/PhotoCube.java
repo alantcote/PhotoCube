@@ -69,7 +69,7 @@ public class PhotoCube extends Application {
 	
 	@Override
 	public void start(Stage stage) {
-		displayJavaVersionInfo();
+//		displayJavaVersionInfo();
 		
 		this.stage = stage;
 
@@ -468,8 +468,8 @@ public class PhotoCube extends Application {
 
 				alert.showAndWait();
 			} else {
-				System.out.println(
-						"newImagePaths.length = " + newImagePaths.length);
+//				System.out.println(
+//						"newImagePaths.length = " + newImagePaths.length);
 
 				imagePaths = newImagePaths;
 
@@ -492,7 +492,7 @@ public class PhotoCube extends Application {
 				CubeFace face = (CubeFace) node;
 				Path imagePath = randomImagePath();
 
-				System.out.println("repopulateFaces() applying " + imagePath);
+//				System.out.println("repopulateFaces() applying " + imagePath);
 
 				loadImageToCubeFace(face, imagePath);
 			}
@@ -689,9 +689,9 @@ public class PhotoCube extends Application {
 						if ((imagePaths != null)&& (imagePaths.length > 0)) {
 							Path imagePath = randomImagePath();
 
-							System.out.println(
-									"ImageReplacer.replaceAnImage() applying " +
-							imagePath + " to face " + randomFaceIndex);
+//							System.out.println(
+//									"ImageReplacer.replaceAnImage() applying " +
+//							imagePath + " to face " + randomFaceIndex);
 
 							loadImageToCubeFace(face, imagePath);
 						}

@@ -76,7 +76,7 @@ public class ImageChooser {
 
 		Scene scene = fxmlLoader.load();
 
-		System.out.println("scene.getClass() == " + scene.getClass());
+//		System.out.println("scene.getClass() == " + scene.getClass());
 
 		imageChooserController = fxmlLoader.getController();
 
@@ -188,7 +188,7 @@ public class ImageChooser {
 		// hook up okButton to do what will be needed
 		okButton.setOnAction(e -> {
 			if (e instanceof ActionEvent) {
-				System.out.println("okButton clicked!");
+//				System.out.println("okButton clicked!");
 
 				if (dirChooserStage.isShowing()) {
 					dirChooserStage.close();
