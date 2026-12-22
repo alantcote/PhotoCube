@@ -62,10 +62,16 @@ public class PhotoCube extends Application {
 	protected Path[] imagePaths;
 	protected PhotoCubeController photoCubeController;
 	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
+
+	protected Stage stage;
+
+	protected ImageDisplay imageDisplay;
 	
 	@Override
 	public void start(Stage stage) {
 		displayJavaVersionInfo();
+		
+		this.stage = stage;
 
 		// initialize the scene controller
 		Scene scene = null;
@@ -109,6 +115,33 @@ public class PhotoCube extends Application {
 		    	}
 		    	
 		        Tooltip.install(cube, tip);   // or install on the specific node
+		    }
+		});
+
+		cube.setOnMouseClicked(e -> {
+		    PickResult pick = e.getPickResult();
+		    Node pickNode = pick.getIntersectedNode();
+		    
+		    if (pickNode != null) {
+		        // Map the intersected face / texture coordinate / node
+		        // to the corresponding File or Path that you stored earlier
+		    	if (pickNode instanceof CubeFace) {
+		    		CubeFace face = (CubeFace) pickNode;
+			        Path source = getSourceForFace(face);
+			        
+			        if (imageDisplay == null) {
+			        	try {
+							imageDisplay = new ImageDisplay(stage);
+						} catch (IOException e1) {
+							System.err.println(e1.getLocalizedMessage());
+							e1.printStackTrace();
+						}
+			        }
+			        
+			        if (imageDisplay != null) {
+			        	imageDisplay.showAndWait(source);
+			        }
+		    	}
 		    }
 		});
 
