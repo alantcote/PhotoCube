@@ -11,6 +11,7 @@ import io.github.alantcote.fxutilities.javafx.scene.control.PathTreeView;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.MultipleSelectionModel;
@@ -33,24 +34,12 @@ import javafx.stage.StageStyle;
  */
 public class ImageChooser {
 
-	/*
-	 * Determine whether a given Path refers to an image file.
-	 * 
-	 * @param path the Path to be checked.
-	 * 
-	 * @returns the truth-value of the assertion, "path refers to an image file."
-	 */
-	public static boolean isImageByProbeContentType(Path path) throws IOException {
-		String mimeType = Files.probeContentType(path);
-
-		return mimeType != null && mimeType.startsWith("image/");
-	}
+	protected Stage dirChooserStage;
 
 	protected PathTreeView dirChooserTree;
 	protected ImageChooserController imageChooserController;
 	protected Button okButton = new Button("OK");
 	protected Stage parentStage;
-
 	protected Scene scene;
 
 	public ImageChooser(Stage theParentStage) throws IOException {
@@ -170,6 +159,19 @@ public class ImageChooser {
 		return allFilePaths;
 	}
 
+	/*
+	 * Determine whether a given Path refers to an image file.
+	 * 
+	 * @param path the Path to be checked.
+	 * 
+	 * @returns the truth-value of the assertion, "path refers to an image file."
+	 */
+	protected boolean isImageByProbeContentType(Path path) throws IOException {
+		String mimeType = Files.probeContentType(path);
+
+		return mimeType != null && mimeType.startsWith("image/");
+	}
+
 	/**
 	 * Create a new PathSearchVisitor.
 	 * 
@@ -180,9 +182,8 @@ public class ImageChooser {
 	}
 
 	public Path[] open() throws IOException {
-		// directory choosing phase
-		Stage dirChooserStage;
 
+		// directory choosing phase
 		dirChooserStage = createDirChooserStage();
 
 		// hook up okButton to do what will be needed

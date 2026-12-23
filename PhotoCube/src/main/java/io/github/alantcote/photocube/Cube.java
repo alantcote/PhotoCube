@@ -16,22 +16,22 @@ public class Cube extends Group {
 		double half = size / 2;
 
 		// Front face (+Z)
-		getChildren().add(createFace(size, 0, 0, half, 0, 0, 0));
+		getChildren().add(createFace(size, "Front", 0, 0, half, 0, 0, 0));
 
 		// Back face (-Z)
-		getChildren().add(createFace(size, 0, 0, -half, 0, 180, 0));
+		getChildren().add(createFace(size, "Back", 0, 0, -half, 0, 180, 0));
 
 		// Left face (-X)
-		getChildren().add(createFace(size, -half, 0, 0, 0, -90, 0));
+		getChildren().add(createFace(size, "Left", -half, 0, 0, 0, -90, 0));
 
 		// Right face (+X)
-		getChildren().add(createFace(size, half, 0, 0, 0, 90, 0));
+		getChildren().add(createFace(size, "Right", half, 0, 0, 0, 90, 0));
 
 		// Top face (+Y)
-		getChildren().add(createFace(size, 0, -half, 0, 90, 0, 0));
+		getChildren().add(createFace(size, "Top", 0, -half, 0, 90, 0, 0));
 
 		// Bottom face (-Y)
-		getChildren().add(createFace(size, 0, half, 0, -90, 0, 0));
+		getChildren().add(createFace(size, "Bottom", 0, half, 0, -90, 0, 0));
 	}
 
 	public boolean isMemberCubeFace(CubeFace cubeFace) {
@@ -41,8 +41,8 @@ public class Cube extends Group {
 	/**
 	 * Creates a single square face.
 	 */
-	protected CubeFace createFace(double size, double x, double y, double z, double rotX, double rotY, double rotZ) {
-		CubeFace face = new CubeFace(size);
+	protected CubeFace createFace(double size, String faceName, double x, double y, double z, double rotX, double rotY, double rotZ) {
+		CubeFace face = new CubeFace(size, faceName);
 
 		// Position and rotate the face
 		face.setTranslateX(x);

@@ -5,8 +5,12 @@ import javafx.scene.shape.TriangleMesh;
 
 public class CubeFace extends MeshView {
 	
-	public CubeFace(double size) {
+	protected String name = "?";
+	
+	public CubeFace(double size, String name) {
         TriangleMesh mesh = new TriangleMesh();
+        
+        this.name = name;
 
         float s = (float) (size / 2);
 
@@ -21,9 +25,9 @@ public class CubeFace extends MeshView {
         // Texture coordinates (0,0) top-left → (1,1) bottom-right
         mesh.getTexCoords().addAll(
                 0, 0,   // 0
-                1, 0,   // 1
+                0, 1,   // 1
                 1, 1,   // 2
-                0, 1    // 3
+                1, 0    // 3
         );
 
         // Two triangles
@@ -33,6 +37,20 @@ public class CubeFace extends MeshView {
         );
     	
     	setMesh(mesh);
+	}
+
+	/**
+	 * @return the name
+	 */
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * @param name the name to set
+	 */
+	public void setName(String name) {
+		this.name = name;
 	}
 
 }

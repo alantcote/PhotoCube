@@ -47,7 +47,7 @@
                            </color>
                         </AmbientLight>
                         <PerspectiveCamera fx:id="perspectiveCamera" farClip="10000.0" />
-                        <PointLight fx:id="pointLight" lightOn="true" />
+                        <PointLight fx:id="pointLight" lightOn="true" translateX="400.0" translateY="-400.0" translateZ="-400.0" />
                         <Box fx:id="cube" depth="400.0" height="400.0" width="400.0" />
                      </children>
                      <BorderPane.margin>

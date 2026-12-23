@@ -7,9 +7,9 @@
 
 <Scene fx:id="scene" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.github.alantcote.photocube.ImageDisplayController">
    <root>
-      <BorderPane fx:id="borderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0">
+      <BorderPane fx:id="borderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="700.0">
          <top>
-            <Label fx:id="pathnameLabel" alignment="CENTER" text="Pathname" BorderPane.alignment="CENTER" />
+            <Label fx:id="pathnameLabel" alignment="CENTER" minHeight="25.0" text="Pathname" wrapText="true" BorderPane.alignment="CENTER" />
          </top>
          <center>
             <ImageView fx:id="imageView" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" BorderPane.alignment="CENTER" />
