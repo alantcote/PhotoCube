@@ -16,7 +16,7 @@
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.shape.Box?>
 
-<Scene fx:id="scene" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.github.alantcote.photocube.PhotoCubeController">
+<Scene fx:id="scene" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="io.github.alantcote.photocube.PhotoCubeController">
    <root>
       <AnchorPane>
          <children>
