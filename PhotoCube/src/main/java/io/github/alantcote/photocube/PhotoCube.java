@@ -173,10 +173,11 @@ public class PhotoCube extends Application {
 	protected Cube createCube() {
 		Cube cube = new Cube(400);
 
-		cube.getTransforms().add(new Rotate(-45, Rotate.X_AXIS));
+		cube.getTransforms().add(new Rotate(54.74, Rotate.X_AXIS));
 		cube.getTransforms().add(new Rotate(45, Rotate.Y_AXIS));
 
 		cube.setRotationAxis(Rotate.Y_AXIS);
+		
 		return cube;
 	}
 
