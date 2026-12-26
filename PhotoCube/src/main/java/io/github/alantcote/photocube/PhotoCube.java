@@ -15,7 +15,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.PerspectiveCamera;
 import javafx.scene.Scene;
+import javafx.scene.SceneAntialiasing;
+import javafx.scene.SubScene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -26,6 +29,7 @@ import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.PickResult;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Material;
 import javafx.scene.paint.PhongMaterial;
@@ -48,6 +52,13 @@ public class PhotoCube extends Application {
 	 */
 	public class ImageReplacer {
 		protected int lastFaceIndex = 0;
+		protected Cube cube;
+
+		public ImageReplacer(Cube cube) {
+			super();
+			
+			this.cube = cube;
+		}
 
 		public void replaceAnImage() {
 			Object[] faceArray = cube.cubeFaces.toArray();
@@ -106,6 +117,8 @@ public class PhotoCube extends Application {
 	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
 
 	protected Stage stage;
+
+	protected Rotate yRot;
 
 	/**
 	 * Set up the image chooser.
@@ -173,6 +186,8 @@ public class PhotoCube extends Application {
 	protected Cube createCube() {
 		Cube cube = new Cube(400);
 
+		yRot = new Rotate(0, 0, 0, 0, Rotate.Y_AXIS);
+		cube.getTransforms().add(0, yRot);
 		cube.getTransforms().add(new Rotate(54.74, Rotate.X_AXIS));
 		cube.getTransforms().add(new Rotate(45, Rotate.Y_AXIS));
 
@@ -180,14 +195,6 @@ public class PhotoCube extends Application {
 		
 		return cube;
 	}
-
-	//	protected BorderPane createMainBorderPane(SubScene scene3D, HBox topHBox) {
-	//		BorderPane borderPane = new BorderPane();
-	//        
-	//        borderPane.setTop(topHBox);
-	//        borderPane.setCenter(scene3D);
-	//		return borderPane;
-	//	}
 
 	protected PhongMaterial createMaterial(Image rawImage) {
 		PhongMaterial material = new PhongMaterial();
@@ -534,16 +541,19 @@ public class PhotoCube extends Application {
 		});
 
 		// remove box from the scene graph
+		BorderPane outerBorderPane = photoCubeController.getOuterBorderPane();
 		Box box = photoCubeController.getCube();
 		Group root3D = photoCubeController.getRoot3D();
 		ObservableList<Node> kidList = root3D.getChildren();
 
 		kidList.remove(box);
+		outerBorderPane.setCenter(null); // remove group3D from the border pane
+		root3D.setManaged(false);
 
 		// put cube in the scene graph
 		kidList.add(cube);
 
-		cubeRotator = new CubeRotator(cube, DEFAULTSECONDSPERREVOLUTION);
+		cubeRotator = new CubeRotator(cube, DEFAULTSECONDSPERREVOLUTION, yRot);
 
 		// attach a tooltip to the slider (how will it get updated?)
 		Slider sprSlider = photoCubeController.getSecsPerRevSlider();
@@ -570,53 +580,28 @@ public class PhotoCube extends Application {
 
 		});
 
-		//        // Camera
-		//        PerspectiveCamera camera = createPerspectiveCamera();
-		//
-		//        // Lighting
-		//        PointLight light = creaatePointLight();
-		//
-		//        AmbientLight ambient = new AmbientLight(Color.rgb(80, 80, 80));
-		//        
-		//        // assemble subscene to hold the 3D stuff
-		//        Group root3D = new Group(cube, light, ambient);
-		//        
-		//        SubScene scene3D = createSubScene(camera, root3D);
-		//        
-		//        // make a button so the user can request rotation of the cube
-		//        Button rotateButton = createRotateButton(cube);
-		//        
-		//        // make a button so the user can request stopping rotation of the cube
-		//        Button stopRotationButton = createStopRotationButton(cube);
-		//        
-		//        // make a button so the user can request opening the image chooser
-		//        Button imageChooserButton = createImageChooserButton();
-		//        
-		//        // make the button bar
-		//        ButtonBar buttonBar = createButtonBar(rotateButton, stopRotationButton,
-		//        		imageChooserButton);
-		//        
-		//        // make a slider so user can vary cube rotation speed
-		//        Slider sprSlider = createSpeedSlider();
-		//        
-		//        // create a border pane to organize the slider and its label
-		//        BorderPane speedBorderPane = new BorderPane();
-		//        
-		//        speedBorderPane.setLeft(new Label("Seconds per revolution:"));
-		//        speedBorderPane.setCenter(sprSlider);
-		//        
-		//        // create a box to hold the controls at the top of the scene
-		//        HBox topHBox = new HBox();
-		//        
-		//        topHBox.getChildren().add(speedBorderPane);
-		//        topHBox.getChildren().add(buttonBar);
-		//        
-		//        // create a border pane to organize the UI
-		//        BorderPane borderPane = createMainBorderPane(scene3D, topHBox);
-
 		supportImageChooserButton();
 		supportStopRotationButton();
 		supportRotateButton();
+		
+		// embed the 3D pieces in a SubScene.
+		SubScene subScene = new SubScene(root3D, 800, 700, true,
+				SceneAntialiasing.BALANCED);
+		subScene.setFill(Color.rgb(30, 30, 40));
+		
+		// set up a better camera
+		PerspectiveCamera camera = new PerspectiveCamera(true);
+		camera.setNearClip(0.1);
+		camera.setFarClip(10000);
+		camera.setTranslateZ(-1500); // pull back far enough to see the whole cube
+		root3D.getChildren().remove(photoCubeController.getPerspectiveCamera());
+		subScene.setCamera(camera);
+		photoCubeController.setPerspectiveCamera(camera); // remember the camera
+		
+		// put the 3D objects under control of a SubScene.
+		
+		subScene.setFill(Color.rgb(30, 30, 40));
+		outerBorderPane.setCenter(subScene);
 
 		stage.setTitle("Photo Cube");
 		stage.setScene(scene);
@@ -629,54 +614,9 @@ public class PhotoCube extends Application {
 		
 		// set up to replace those images on the regular
 		faceReplacementAnimator =
-				new FaceReplacementAnimator(new ImageReplacer());
+				new FaceReplacementAnimator(new ImageReplacer(cube));
 		faceReplacementAnimator.start();
 	}
-
-	//	protected Slider createSpeedSlider() {
-	//		Slider sprSlider = new Slider(
-	//        		MINSECONDSPERREVOLUTION,
-	//        		MAXSECONDSPERREVOLUTION,
-	//        		DEFAULTSECONDSPERREVOLUTION);
-	//        
-	//        sprSlider.setTooltip(
-	//        		new Tooltip(Double.toString(DEFAULTSECONDSPERREVOLUTION)));
-	//        sprSlider.setShowTickMarks(true);
-	//        sprSlider.setShowTickLabels(true);
-	//        sprSlider.setMajorTickUnit(10.0);
-	//        sprSlider.setBlockIncrement(5.0);
-	//        
-	//        DoubleProperty sprSliderValueProperty = sprSlider.valueProperty();
-	//        
-	//        sprSliderValueProperty.addListener(new ChangeListener<Number>() {
-	//
-	//			@Override
-	//			public void changed(
-	//					ObservableValue<? extends Number> observable,
-	//					Number oldValue, Number newValue) {
-	//				System.out.println("newValue == " + newValue);
-	//				
-	//		        sprSlider.setTooltip(
-	//		        		new Tooltip(newValue.toString()));
-	//		        
-	////		        if (!sprSlider.isValueChanging()) {
-	//		        	secondsPerRevolution = newValue.doubleValue();
-	//		        	cubeRotator.setSecondsPerRevolution(secondsPerRevolution);
-	////		        }
-	//			}
-	//        	
-	//        });
-	//        
-	//		return sprSlider;
-	//	}
-
-	//	protected ButtonBar createButtonBar(Button rotateButton, Button stopRotationButton, Button imageChooserButton) {
-	//		ButtonBar buttonBar = new ButtonBar();
-	//        
-	//        buttonBar.getButtons().addAll(
-	//        		imageChooserButton, rotateButton, stopRotationButton);
-	//		return buttonBar;
-	//	}
 
 	protected void supportImageChooserButton() {
 		Button imageChooserButton = photoCubeController.getImageChooserButton();
@@ -710,7 +650,7 @@ public class PhotoCube extends Application {
 				 */
 
 				if (cubeRotator == null) {
-					cubeRotator = new CubeRotator(cube, 60.0);
+					cubeRotator = new CubeRotator(cube, 60.0, yRot);
 				}
 
 				cubeRotator.setSecondsPerRevolution(secondsPerRevolution);
@@ -730,7 +670,7 @@ public class PhotoCube extends Application {
 					public void handle(javafx.event.ActionEvent event) {
 
 						if (cubeRotator == null) {
-							cubeRotator = new CubeRotator(cube, 60.0);
+							cubeRotator = new CubeRotator(cube, 60.0, yRot);
 						}
 
 						cubeRotator.stop();

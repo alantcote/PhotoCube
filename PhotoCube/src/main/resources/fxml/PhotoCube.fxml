@@ -20,7 +20,7 @@
    <root>
       <AnchorPane>
          <children>
-            <BorderPane prefHeight="900.0" prefWidth="900.0">
+            <BorderPane fx:id="outerBorderPane" prefHeight="900.0" prefWidth="900.0">
                <bottom>
                   <HBox fx:id="secsPerRevHBox" prefWidth="200.0" BorderPane.alignment="CENTER">
                      <children>

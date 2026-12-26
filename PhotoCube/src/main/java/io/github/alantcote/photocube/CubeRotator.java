@@ -1,6 +1,7 @@
 package io.github.alantcote.photocube;
 
 import javafx.animation.AnimationTimer;
+import javafx.scene.transform.Rotate;
 
 public class CubeRotator extends AnimationTimer {
 
@@ -21,11 +22,13 @@ public class CubeRotator extends AnimationTimer {
 	protected long nanosPerStep = 0;
 	
 	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
+	protected Rotate yRot;
 	
-	public CubeRotator(Cube aCube, double secsPerRevolution) {
+	public CubeRotator(Cube aCube, double secsPerRevolution, Rotate yRot) {
 		super();
 		
 		cube = aCube;
+		this.yRot = yRot;
 		
 		setSecondsPerRevolution(secsPerRevolution);
 	}
@@ -60,10 +63,7 @@ public class CubeRotator extends AnimationTimer {
 	}
 
 	protected void performRotationStep() {
-		double newRotation =
-				(cube.getRotate() + degreesPerStep) % DEGREESPERREVOLUTION;
-		
-		cube.setRotate(newRotation);
+		yRot.setAngle((yRot.getAngle() + degreesPerStep) % 360.0);
 	}
 
 }
