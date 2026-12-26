@@ -9,6 +9,9 @@ import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TreeView;
 import javafx.scene.layout.BorderPane;
 
+/**
+ * An object created by the FXML loader to contain scene graph information.
+ */
 public class ImageChooserController {
 
 	/*
@@ -35,10 +38,18 @@ public class ImageChooserController {
     @FXML
     protected Button okButton;
     
+    /**
+     * Get the directory chooser tree view.
+     * @return The tree view.
+     */
     public TreeView<?> getDirChooserTree() {
 		return dirChooserTree;
 	}
 
+    /**
+     * Get the OK button.
+     * @return The OK button.
+     */
 	public Button getOkButton() {
 		return okButton;
 	}

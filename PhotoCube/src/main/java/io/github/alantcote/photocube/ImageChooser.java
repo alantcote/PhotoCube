@@ -34,14 +34,41 @@ import javafx.stage.StageStyle;
  */
 public class ImageChooser {
 
+	/**
+	 * The window.
+	 */
 	protected Stage dirChooserStage;
 
+	/**
+	 * The image directory selection tree.
+	 */
 	protected PathTreeView dirChooserTree;
+	
+	/**
+	 * The interface to the FXML file.
+	 */
 	protected ImageChooserController imageChooserController;
+	
+	/**
+	 * The OK button.
+	 */
 	protected Button okButton = new Button("OK");
+	
+	/**
+	 * The parent window.
+	 */
 	protected Stage parentStage;
+	
+	/**
+	 * The scene graph.
+	 */
 	protected Scene scene;
 
+	/**
+	 * Construct a new object.
+	 * @param theParentStage The parent window.
+	 * @throws IOException Thrown if problems arise reading the FXML file. 
+	 */
 	public ImageChooser(Stage theParentStage) throws IOException {
 		super();
 
@@ -61,11 +88,9 @@ public class ImageChooser {
 	 * @throws IOException if one is thrown by the FXMLLoader.
 	 */
 	protected Scene createChooserScene() throws IOException {
-		FXMLLoader fxmlLoader = new FXMLLoader(ChooserDemo.class.getResource("/fxml/ImageChooser.fxml"));
+		FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/ImageChooser.fxml"));
 
 		Scene scene = fxmlLoader.load();
-
-//		System.out.println("scene.getClass() == " + scene.getClass());
 
 		imageChooserController = fxmlLoader.getController();
 
@@ -181,6 +206,11 @@ public class ImageChooser {
 		return new PathSearchVisitor();
 	}
 
+	/**
+	 * Open the directory selection dialog.
+	 * @return The paths of the discovered image files.
+	 * @throws IOException If any is thrown at any point.
+	 */
 	public Path[] open() throws IOException {
 
 		// directory choosing phase

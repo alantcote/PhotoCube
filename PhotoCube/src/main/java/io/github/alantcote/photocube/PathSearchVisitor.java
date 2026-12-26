@@ -12,7 +12,7 @@ import java.util.LinkedList;
 import javafx.beans.property.SimpleIntegerProperty;
 
 /**
- * A path visitor.
+ * A path visitor specialized to find regular files.
  */
 public class PathSearchVisitor extends SimpleFileVisitor<Path> {
 	/**
@@ -112,6 +112,31 @@ public class PathSearchVisitor extends SimpleFileVisitor<Path> {
 	}
 
 	/**
+	 * Determine whether a given path designates a readable file.
+	 * @param file The path.
+	 * @return True iff file designates a readable file.
+	 */
+	protected boolean isReadableFile(Path file) {
+		return Files.isReadable(file);
+	}
+
+	/**
+	 * Create a new path collection object.
+	 * @return a new object.
+	 */
+	protected Collection<Path> newPathLinkedList() {
+		return new LinkedList<Path>();
+	}
+
+	/**
+	 * Create a simple integer property object.
+	 * @return a new object with its value set to zero.
+	 */
+	protected SimpleIntegerProperty newSimpleIntegerProperty() {
+		return new SimpleIntegerProperty(0);
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	@Override
@@ -166,28 +191,6 @@ public class PathSearchVisitor extends SimpleFileVisitor<Path> {
 		failedAccessCount.set(failedAccessCount.get() + 1);
 
 		return FileVisitResult.CONTINUE;
-	}
-
-	/**
-	 * @param file
-	 * @return
-	 */
-	protected boolean isReadableFile(Path file) {
-		return Files.isReadable(file);
-	}
-
-	/**
-	 * @return a new object.
-	 */
-	protected Collection<Path> newPathLinkedList() {
-		return new LinkedList<Path>();
-	}
-
-	/**
-	 * @return a new object with its value set to zero.
-	 */
-	protected SimpleIntegerProperty newSimpleIntegerProperty() {
-		return new SimpleIntegerProperty(0);
 	}
 
 }

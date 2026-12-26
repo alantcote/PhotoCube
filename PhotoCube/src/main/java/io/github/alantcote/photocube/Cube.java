@@ -5,11 +5,20 @@ import java.util.HashSet;
 import javafx.scene.Group;
 import javafx.scene.transform.Rotate;
 
+/**
+ * A 3D cube display that supports a separate texture on each face.
+ */
 public class Cube extends Group {
 
-	// faces
+	/**
+	 * The faces of the cube.
+	 */
 	protected HashSet<CubeFace> cubeFaces = new HashSet<CubeFace>();
 
+	/**
+	 * Construct a new object.
+	 * @param size The length of each edge of the cube.
+	 */
 	public Cube(double size) {
 		super();
 
@@ -34,12 +43,17 @@ public class Cube extends Group {
 		getChildren().add(createFace(size, "Bottom", 0, half, 0, -90, 0, 0));
 	}
 
-	public boolean isMemberCubeFace(CubeFace cubeFace) {
-		return cubeFaces.contains(cubeFace);
-	}
-
 	/**
-	 * Creates a single square face.
+	 * Create a single square cube face.
+	 * @param size The height and width of the face.
+	 * @param faceName A name for the face.
+	 * @param x The X coordinate of the face's origin.
+	 * @param y The Y coordinate of the face's origin.
+	 * @param z The Z coordinate of the face's origin.
+	 * @param rotX Rotation about the X axis.
+	 * @param rotY Rotation about the Y axis.
+	 * @param rotZ Rotation about the Z axis.
+	 * @return The cube face.
 	 */
 	protected CubeFace createFace(double size, String faceName, double x, double y, double z, double rotX, double rotY, double rotZ) {
 		CubeFace face = new CubeFace(size, faceName);
@@ -60,6 +74,15 @@ public class Cube extends Group {
 		cubeFaces.add(face);
 
 		return face;
+	}
+
+	/**
+	 * Find out whether a given cube face is a face of this cube.
+	 * @param cubeFace A candidate face.
+	 * @return True iff the candidate is a face of this cube.
+	 */
+	public boolean isMemberCubeFace(CubeFace cubeFace) {
+		return cubeFaces.contains(cubeFace);
 	}
 
 }

@@ -6,6 +6,9 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 
+/**
+ * An object created by the FXML loader to contain scene graph info.
+ */
 public class ImageDisplayController {
 
 	/**
@@ -60,14 +63,7 @@ public class ImageDisplayController {
 		return scene;
 	}
 
-    /**
-	 * @param imageView the imageView to set
-	 */
-	public void setImageView(ImageView imageView) {
-		this.imageView = imageView;
-	}
-
-	/*
+    /*
      * Finish initializing when the FXML has been loaded.
      */
     public void initialize() {
@@ -78,6 +74,12 @@ public class ImageDisplayController {
         assert scene != null :
         	"fx:id=\"scene : scene\" was not injected: check your FXML file 'ImageChooser.fxml'.";
     }
-    
 
+	/**
+	 * @param imageView the imageView to set
+	 */
+	public void setImageView(ImageView imageView) {
+		this.imageView = imageView;
+	}
+    
 }

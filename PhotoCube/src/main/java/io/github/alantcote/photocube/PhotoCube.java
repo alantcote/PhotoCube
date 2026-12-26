@@ -457,7 +457,7 @@ public class PhotoCube extends Application {
 	 * @throws IOException
 	 */
 	protected Scene loadSceneFromFXML() throws IOException {
-		FXMLLoader fxmlLoader = new FXMLLoader(ChooserDemo.class.getResource("/fxml/PhotoCube.fxml"));
+		FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/fxml/PhotoCube.fxml"));
 
 		Scene scene = fxmlLoader.load();
 

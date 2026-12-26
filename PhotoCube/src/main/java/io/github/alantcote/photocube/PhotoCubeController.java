@@ -143,6 +143,9 @@ public class PhotoCubeController {
 		return stopRotationButton;
 	}
 
+	/**
+	 * Finish setting up the scene graph.
+	 */
 	@FXML // This method is called by the FXMLLoader when initialization is complete
     void initialize() {
         assert ambientLight != null : "fx:id=\"ambientLight\" was not injected: check your FXML file 'PhotoCube.fxml'.";

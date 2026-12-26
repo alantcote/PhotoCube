@@ -6,10 +6,13 @@ import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
+/**
+ * A wrapper for static methods used to pad images out to square.
+ */
 public class ImagePadder {
 
     /**
-     * Pads an image with a given color and returns a new Image.
+     * Pad an image with a given color and returns a new Image.
      * @param original The original image.
      * @param padding The padding size in pixels.
      * @param padColor The color of the padding.
@@ -37,6 +40,12 @@ public class ImagePadder {
         return paddedImage;
     }
     
+	/**
+	 * Pad an image to square.
+	 * @param original The original image.
+	 * @param padColor The color for the padding.
+	 * @return The padded (square) image.
+	 */
     public static WritableImage padImageToSquare(Image original, Color padColor) {
     	int originalWidth = (int) original.getWidth();
     	int originalHeight = (int) original.getHeight();
