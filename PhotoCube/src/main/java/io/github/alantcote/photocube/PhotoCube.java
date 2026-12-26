@@ -39,13 +39,6 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 public class PhotoCube extends Application {
-	/*
-	 * Want image chooser, image duration (UI), display of active image paths
-	 * 
-	 * image chooser should display a dialog with tree on which to choose dir
-	 * trees. when a button is pushed, the trees should be searched for image
-	 * files, a collection of which paths may be retrieved.
-	 */
 
 	/**
 	 * A class that provides access to replace images on faces.
@@ -56,30 +49,26 @@ public class PhotoCube extends Application {
 
 		public ImageReplacer(Cube cube) {
 			super();
-			
+
 			this.cube = cube;
 		}
 
+		/**
+		 * Pick a random image from the known set and display it on the next cube face.
+		 */
 		public void replaceAnImage() {
 			Object[] faceArray = cube.cubeFaces.toArray();
 			if (faceArray != null) {
-//				double randomNbr = Math.random();
-//				double randomFaceIndexDouble = randomNbr * faceArray.length;
-//				int randomFaceIndex = (int) randomFaceIndexDouble;
 				int randomFaceIndex = (lastFaceIndex + 1) % 6;
-				
+
 				lastFaceIndex = randomFaceIndex;
 
 				if (faceArray[randomFaceIndex] != null) {
 					if (faceArray[randomFaceIndex] instanceof CubeFace) {
 						CubeFace face = (CubeFace) faceArray[randomFaceIndex];
-						
-						if ((imagePaths != null)&& (imagePaths.length > 0)) {
-							Path imagePath = randomImagePath();
 
-//							System.out.println(
-//									"ImageReplacer.replaceAnImage() applying " +
-//							imagePath + " to face " + randomFaceIndex);
+						if ((imagePaths != null) && (imagePaths.length > 0)) {
+							Path imagePath = randomImagePath();
 
 							loadImageToCubeFace(face, imagePath);
 						}
@@ -89,50 +78,170 @@ public class PhotoCube extends Application {
 		}
 	}
 
+	/**
+	 * The default number of seconds per revolution of the cube.
+	 */
 	public static final double DEFAULTSECONDSPERREVOLUTION = 15.0;
 
+	/**
+	 * The limiting image height.
+	 */
 	public static final double IMAGEHEIGHT = 800;
 
+	/**
+	 * The limiting image width.
+	 */
 	public static final double IMAGEWIDTH = 800;
 
+	/**
+	 * The maximum number of seconds per revolution of the cube.
+	 */
 	public static final double MAXSECONDSPERREVOLUTION = 60.0 * 5.0;
 
+	/**
+	 * The minimum number of seconds per revolution of the cube.
+	 */
 	public static final double MINSECONDSPERREVOLUTION = 1.0;
+
+	/**
+	 * The main method for the application.
+	 * @param args The command-line arguments.
+	 */
 	public static void main(String[] args) {
 		launch(args);
 	}
+
+	/**
+	 * The 3D cube.
+	 */
 	protected Cube cube = new Cube(200);
+	
+	/**
+	 * An object that rotates the cube periodically when enabled.
+	 */
 	protected CubeRotator cubeRotator = null;
+	
+	/**
+	 * An object that replaces images on cube faces periodically.
+	 */
 	protected FaceReplacementAnimator faceReplacementAnimator;
-	protected ConcurrentHashMap<CubeFace, Path> faceToPathMap =
-		(ConcurrentHashMap<CubeFace, Path>)
-		new ConcurrentHashMap<CubeFace, Path>();
+	
+	/**
+	 * A map used to keep track of what image is displayed on what cube face.
+	 */
+	protected ConcurrentHashMap<CubeFace, Path> faceToPathMap = (ConcurrentHashMap<CubeFace, Path>) new ConcurrentHashMap<CubeFace, Path>();
+	
+	/**
+	 * An object that displays a dialog that the user can use to choose image directories.
+	 */
 	protected ImageChooser imageChooser = null;
+	
+	/**
+	 * An object that displays an image in a dialog.
+	 */
 	protected ImageDisplay imageDisplay;
 
+	/**
+	 * The collection of known image paths.
+	 */
 	protected Path[] imagePaths;
 
+	/**
+	 * The object used as an interface to the FXML model.
+	 */
 	protected PhotoCubeController photoCubeController;
-	
+
+	/**
+	 * The number of seconds per revolution of the cube (when enabled).
+	 */
 	protected double secondsPerRevolution = DEFAULTSECONDSPERREVOLUTION;
 
+	/**
+	 * The main window of the application.
+	 */
 	protected Stage stage;
 
+	/**
+	 * The cube's rotation about the Y axis.
+	 */
 	protected Rotate yRot;
+
+	/**
+	 * Add a tool-tip to the cube to display face image paths.
+	 */
+	protected void addCubeToolTip() {
+		Tooltip tip = new Tooltip();
+		tip.setShowDelay(new Duration(300));
+
+		cube.setOnMouseMoved(e -> {
+			PickResult pick = e.getPickResult();
+			Node pickNode = pick.getIntersectedNode();
+
+			if (pickNode != null) {
+				// Map the intersected face / texture coordinate / node
+				// to the corresponding File or Path that you stored earlier
+				if (pickNode instanceof CubeFace) {
+					CubeFace face = (CubeFace) pickNode;
+					String faceName = face.getName();
+					Path source = getSourceForFace(face);
+					String tipString = "[" + faceName + "]";
+
+					if (source != null) {
+						tipString = tipString + " " + source;
+					}
+
+					tip.setText(tipString);
+				}
+
+				Tooltip.install(cube, tip); // or install on the specific node
+			}
+		});
+	}
+
+	/**
+	 * Add support for opening a window containing a face's image.
+	 */
+	protected void addImageDisplaySupport() {
+		cube.setOnMouseClicked(e -> {
+			PickResult pick = e.getPickResult();
+			Node pickNode = pick.getIntersectedNode();
+
+			if (pickNode != null) {
+				// Map the intersected face / texture coordinate / node
+				// to the corresponding File or Path that you stored earlier
+				if (pickNode instanceof CubeFace) {
+					CubeFace face = (CubeFace) pickNode;
+					Path source = getSourceForFace(face);
+
+					if (imageDisplay == null) {
+						try {
+							imageDisplay = new ImageDisplay(this.stage);
+						} catch (IOException e1) {
+							System.err.println(e1.getLocalizedMessage());
+							e1.printStackTrace();
+						}
+					}
+
+					if (imageDisplay != null) {
+						imageDisplay.showAndWait(source);
+					}
+				}
+			}
+		});
+	}
 
 	/**
 	 * Set up the image chooser.
 	 * 
 	 * The imageChooser field remains null if assembly fails.
+	 * 
 	 * @param stage the PhotoCube main stage.
 	 */
 	protected void buildImageChooser(Stage stage) {
 		try {
 			imageChooser = new ImageChooser(stage);
 		} catch (IOException e) {
-			Alert alert = new Alert(
-					Alert.AlertType.ERROR,
-					"Cannot create an image chooser: " + e.toString(),
+			Alert alert = new Alert(Alert.AlertType.ERROR, "Cannot create an image chooser: " + e.toString(),
 					ButtonType.OK);
 
 			alert.showAndWait();
@@ -144,13 +253,13 @@ public class PhotoCube extends Application {
 	/**
 	 * Copy the pixels from image to writableImage.
 	 * 
-	 * It is assumed, here, that both dimensions of writableImage are at least
-	 * as large as the corresponding dimensions of image.
-	 * @param image the pixel source.
+	 * It is assumed, here, that both dimensions of writableImage are at least as
+	 * large as the corresponding dimensions of image.
+	 * 
+	 * @param image         the pixel source.
 	 * @param writableImage the pixel destination.
 	 */
-	protected void copyImagePixelsToWritableImage(
-			Image image, WritableImage writableImage) {
+	protected void copyImagePixelsToWritableImage(Image image, WritableImage writableImage) {
 
 		// verify that the parameters are legitimate
 		if (image == null) {
@@ -167,13 +276,11 @@ public class PhotoCube extends Application {
 		double wHeight = writableImage.getHeight();
 
 		if (width > wWidth) {
-			throw new IllegalArgumentException(
-					"image is wider than writableImage");
+			throw new IllegalArgumentException("image is wider than writableImage");
 		}
 
 		if (height > wHeight) {
-			throw new IllegalArgumentException(
-					"image is taller than writableImage");
+			throw new IllegalArgumentException("image is taller than writableImage");
 		}
 
 		// now copy the pixels
@@ -183,6 +290,10 @@ public class PhotoCube extends Application {
 		writer.setPixels(0, 0, (int) width, (int) height, reader, 0, 0);
 	}
 
+	/**
+	 * Create the cube.
+	 * @return the cube.
+	 */
 	protected Cube createCube() {
 		Cube cube = new Cube(400);
 
@@ -192,10 +303,15 @@ public class PhotoCube extends Application {
 		cube.getTransforms().add(new Rotate(45, Rotate.Y_AXIS));
 
 		cube.setRotationAxis(Rotate.Y_AXIS);
-		
+
 		return cube;
 	}
 
+	/**
+	 * Create a texture containing a given image for use on a cube face.
+	 * @param rawImage the image.
+	 * @return The texture.
+	 */
 	protected PhongMaterial createMaterial(Image rawImage) {
 		PhongMaterial material = new PhongMaterial();
 
@@ -206,48 +322,51 @@ public class PhotoCube extends Application {
 		return material;
 	}
 
+	/**
+	 * Load the image from a given path into a writable image.
+	 * @param path the path.
+	 * @return the writable image.
+	 */
 	protected WritableImage createWritableImageFromPath(Path path) {
 		if (path == null) {
 			throw new IllegalArgumentException("path is null");
 		}
 
 		URI imageURI = path.toUri();
-		Image image = new Image(
-				imageURI.toString(), IMAGEWIDTH, IMAGEHEIGHT, true, true);
+		Image image = new Image(imageURI.toString(), IMAGEWIDTH, IMAGEHEIGHT, true, true);
 		Image paddedImage = null;
-		WritableImage result = new WritableImage(
-				(int) IMAGEWIDTH, (int) IMAGEHEIGHT);
-		
+		WritableImage result = new WritableImage((int) IMAGEWIDTH, (int) IMAGEHEIGHT);
+
 		try {
 			paddedImage = padImage(image);
 		} catch (IllegalArgumentException e) {
 			System.err.println("Caught: " + e.getLocalizedMessage());
-			System.err.println("(" + image.getWidth() + "x" +
-					image.getHeight() + ") " + path);
+			System.err.println("(" + image.getWidth() + "x" + image.getHeight() + ") " + path);
 			e.printStackTrace();
 		}
 
 		copyImagePixelsToWritableImage(paddedImage, result);
-		
+
 		double imageWidth = image.getWidth();
 		double imageHeight = image.getHeight();
-		
+
 		if (imageWidth < 0 || imageHeight < 0) {
-			System.err.println("Weird image dimensions: " +
-					imageWidth + "x" + imageHeight);
+			System.err.println("Weird image dimensions: " + imageWidth + "x" + imageHeight);
 		}
 
 		return result;
 	}
 
+	/**
+	 * Display java version info on System.out.
+	 */
 	protected void displayJavaVersionInfo() {
 		String javaVersion = System.getProperty("java.version");
 		String javaVersionDate = System.getProperty("java.version.date");
 		String javaVendor = System.getProperty("java.vendor");
 		String javaVendorUrl = System.getProperty("java.vendor.url");
 		String javaVendorVersion = System.getProperty("java.vendor.version");
-		String javafxRuntimeVersion =
-				System.getProperty("javafx.runtime.version");
+		String javafxRuntimeVersion = System.getProperty("javafx.runtime.version");
 
 		System.out.println("java.version: " + javaVersion);
 		System.out.println("java.version.date: " + javaVersionDate);
@@ -257,39 +376,26 @@ public class PhotoCube extends Application {
 		System.out.println("javafx.runtime.version: " + javafxRuntimeVersion);
 	}
 
-	//	protected SubScene createSubScene(PerspectiveCamera camera, Group root3D) {
-	//		SubScene scene3D = new SubScene(root3D, 900, 700);
-	//        scene3D.setFill(Color.rgb(30, 30, 40));
-	//        scene3D.setCamera(camera);
-	//		return scene3D;
-	//	}
-	//
-	//	protected PointLight creaatePointLight() {
-	//		PointLight light = new PointLight(Color.WHITE);
-	//        light.setTranslateX(300);
-	//        light.setTranslateY(-200);
-	//        light.setTranslateZ(-400);
-	//		return light;
-	//	}
-	//
-	//	protected PerspectiveCamera createPerspectiveCamera() {
-	//		PerspectiveCamera camera = new PerspectiveCamera(true);
-	//        camera.setNearClip(0.1);
-	//        camera.setFarClip(10000);
-	//        camera.setTranslateZ(-800);
-	//		return camera;
-	//	}
-
+	/**
+	 * Get the path used to load the image displayed on a given cube face.
+	 * @param face the face.
+	 * @return the path (null if not known).
+	 */
 	protected Path getSourceForFace(CubeFace face) {
 		Path result = null;
-		
+
 		if (face != null) {
 			result = faceToPathMap.get(face);
 		}
-		
+
 		return result;
 	}
 
+	/**
+	 * Load an image from a given path to a cube face.
+	 * @param face the cube face.
+	 * @param imagePath the path of the file containing the image.
+	 */
 	protected void loadImageToCubeFace(CubeFace face, Path imagePath) {
 		// make sure the parameters are minimally valid
 		if (imagePath == null) {
@@ -319,9 +425,9 @@ public class PhotoCube extends Application {
 				System.err.println("loadImage(): diffuse map did not get set");
 			}
 
-			//			face.materialProperty().set(pm);
+			// face.materialProperty().set(pm);
 			face.setMaterial(pm);
-			
+
 			// keep track
 			faceToPathMap.put(face, imagePath);
 
@@ -335,51 +441,51 @@ public class PhotoCube extends Application {
 			Image existingImage = pm.getDiffuseMap();
 
 			if (existingImage instanceof WritableImage) {
-				WritableImage existingWritableImage =
-						(WritableImage) existingImage;
-				copyImagePixelsToWritableImage(
-						image, existingWritableImage);
-				
+				WritableImage existingWritableImage = (WritableImage) existingImage;
+				copyImagePixelsToWritableImage(image, existingWritableImage);
+
 				// keep track
 				faceToPathMap.put(face, imagePath);
 			}
 		}
-
-		// force the face content to be reevaluated? didn't work
-		//		face.setVisible(false);
-		//		face.setVisible(true);
 	}
 
 	/**
-	 * @return
+	 * Load the scene from the FXML file.
+	 * 
+	 * @return the scene.
 	 * @throws IOException
 	 */
 	protected Scene loadSceneFromFXML() throws IOException {
-		FXMLLoader fxmlLoader = new FXMLLoader(ChooserDemo.class.getResource(
-				"/fxml/PhotoCube.fxml"));
+		FXMLLoader fxmlLoader = new FXMLLoader(ChooserDemo.class.getResource("/fxml/PhotoCube.fxml"));
 
 		Scene scene = fxmlLoader.load();
 
 		// capture the controller created by fxmlLoader
 		photoCubeController = fxmlLoader.getController();
+
 		return scene;
 	}
 
 	/**
 	 * Pad an image out to square, centering the original image and filling the
 	 * excess space with white.
+	 * 
 	 * @param rawImage the input image.
 	 * @return a different image derived from rawImage as described above.
 	 */
 	protected Image padImage(Image rawImage) {
 		Color color = Color.WHITE;
 
-		WritableImage paddedImage =
-				ImagePadder.padImageToSquare(rawImage, color);
+		WritableImage paddedImage = ImagePadder.padImageToSquare(rawImage, color);
 
 		return paddedImage;
 	}
 
+	/**
+	 * Choose a random image from the collection.
+	 * @return the image file's path.
+	 */
 	protected Path randomImagePath() {
 		double randomNbr = Math.random();
 		double randomPathIndexDouble = randomNbr * imagePaths.length;
@@ -388,7 +494,9 @@ public class PhotoCube extends Application {
 		return imagePaths[randomPathIndex];
 	}
 
-	// are the faces facing inward?
+	/**
+	 * Load fresh images to all 6 of the cube's faces.
+	 */
 	protected void repopulateFaces() {
 		ObservableList<Node> faces = cube.getChildren();
 
@@ -404,36 +512,21 @@ public class PhotoCube extends Application {
 		}
 	}
 
-	// lots of assumptions in this example
-	/*
-	 * void example() {
-	 * 
-	 * Image source = new Image("file:texture.png"); int width = (int)
-	 * source.getWidth(); int height = (int) source.getHeight();
-	 * 
-	 * WritableImage target = new WritableImage(width, height);
-	 * 
-	 * PixelReader reader = source.getPixelReader(); PixelWriter writer =
-	 * target.getPixelWriter();
-	 * 
-	 * // Bulk copy all pixels from (0, 0) across full width and height
-	 * writer.setPixels(0, 0, width, height, reader, 0, 0); }
+	/**
+	 * Open up a dialog that lets the user select the directories containing photos.
 	 */
-
 	protected void runImageChooser() {
 		Path[] newImagePaths = null;
 		Scene scene = stage.getScene();
 		Cursor originalCursor = scene.getCursor();
-		
+
 		scene.setCursor(Cursor.WAIT);
 
 		try {
 			newImagePaths = imageChooser.open();
 
 			if ((newImagePaths == null) || (newImagePaths.length < 1)) {
-				Alert alert = new Alert(
-						Alert.AlertType.WARNING,
-						"No image files found - try different directories.",
+				Alert alert = new Alert(Alert.AlertType.WARNING, "No image files found - try different directories.",
 						ButtonType.OK);
 
 				alert.showAndWait();
@@ -447,13 +540,39 @@ public class PhotoCube extends Application {
 				// No; it must, in fact, take place in the application thread.
 				repopulateFaces();
 			}
-		}
-		catch (IOException e) {
+		} catch (IOException e) {
 			// ignore that
 		}
 
 		scene.setCursor(originalCursor);
-		
+
+	}
+
+	/**
+	 * Set up the 2D content.
+	 * 
+	 * @return the Scene.
+	 */
+	protected Scene setUp2DView() {
+		// initialize the scene controller
+		Scene scene = null;
+
+		try {
+			scene = loadSceneFromFXML();
+		} catch (IOException e) {
+			e.printStackTrace();
+
+			// there is no point in continuing; report failure
+			System.exit(1);
+		}
+
+		// attach a tooltip to the slider
+		setUpSlider();
+
+		supportImageChooserButton();
+		supportStopRotationButton();
+		supportRotateButton();
+		return scene;
 	}
 
 	/**
@@ -462,61 +581,12 @@ public class PhotoCube extends Application {
 	protected void setUp3DView() {
 		// Create the cube
 		cube = createCube();
-		
+
 		// add a tooltip to the cube
-		Tooltip tip = new Tooltip();
-		tip.setShowDelay(new Duration(300));
+		addCubeToolTip();
 
-		cube.setOnMouseMoved(e -> {
-		    PickResult pick = e.getPickResult();
-		    Node pickNode = pick.getIntersectedNode();
-		    
-		    if (pickNode != null) {
-		        // Map the intersected face / texture coordinate / node
-		        // to the corresponding File or Path that you stored earlier
-		    	if (pickNode instanceof CubeFace) {
-		    		CubeFace face = (CubeFace) pickNode;
-		    		String faceName = face.getName();
-			        Path source = getSourceForFace(face);
-			        String tipString = "[" + faceName + "]";
-			        
-			        if (source != null) {
-			        	tipString = tipString + " " + source;
-			        }
-			        
-			        tip.setText(tipString);
-		    	}
-		    	
-		        Tooltip.install(cube, tip);   // or install on the specific node
-		    }
-		});
-
-		cube.setOnMouseClicked(e -> {
-		    PickResult pick = e.getPickResult();
-		    Node pickNode = pick.getIntersectedNode();
-		    
-		    if (pickNode != null) {
-		        // Map the intersected face / texture coordinate / node
-		        // to the corresponding File or Path that you stored earlier
-		    	if (pickNode instanceof CubeFace) {
-		    		CubeFace face = (CubeFace) pickNode;
-			        Path source = getSourceForFace(face);
-			        
-			        if (imageDisplay == null) {
-			        	try {
-							imageDisplay = new ImageDisplay(this.stage);
-						} catch (IOException e1) {
-							System.err.println(e1.getLocalizedMessage());
-							e1.printStackTrace();
-						}
-			        }
-			        
-			        if (imageDisplay != null) {
-			        	imageDisplay.showAndWait(source);
-			        }
-		    	}
-		    }
-		});
+		// give user a way to see a face's image in a window.
+		addImageDisplaySupport();
 
 		// remove box from the scene graph
 		BorderPane outerBorderPane = photoCubeController.getOuterBorderPane();
@@ -532,12 +602,11 @@ public class PhotoCube extends Application {
 		kidList.add(cube);
 
 		cubeRotator = new CubeRotator(cube, DEFAULTSECONDSPERREVOLUTION, yRot);
-		
+
 		// embed the 3D pieces in a SubScene.
-		SubScene subScene = new SubScene(root3D, 800, 700, true,
-				SceneAntialiasing.BALANCED);
+		SubScene subScene = new SubScene(root3D, 800, 700, true, SceneAntialiasing.BALANCED);
 		subScene.setFill(Color.rgb(30, 30, 40));
-		
+
 		// set up a better camera
 		PerspectiveCamera camera = new PerspectiveCamera(true);
 		camera.setNearClip(0.1);
@@ -546,17 +615,45 @@ public class PhotoCube extends Application {
 		root3D.getChildren().remove(photoCubeController.getPerspectiveCamera());
 		subScene.setCamera(camera);
 		photoCubeController.setPerspectiveCamera(camera); // remember the camera
-		
+
 		// put the 3D objects under control of a SubScene.
-		
+
 		subScene.setFill(Color.rgb(30, 30, 40));
 		outerBorderPane.setCenter(subScene);
 	}
 
+	/**
+	 * Finish setting up the rotation speed slider.
+	 */
+	protected void setUpSlider() {
+		Slider sprSlider = photoCubeController.getSecsPerRevSlider();
+		sprSlider.setTooltip(new Tooltip(Double.toString(DEFAULTSECONDSPERREVOLUTION)));
+
+		// propagate slider value changes to fields
+		DoubleProperty sprSliderValueProperty = sprSlider.valueProperty();
+
+		sprSliderValueProperty.addListener(new ChangeListener<Number>() {
+
+			@Override
+			public void changed(ObservableValue<? extends Number> observable, Number oldValue, Number newValue) {
+				sprSlider.setTooltip(new Tooltip(newValue.toString()));
+
+				// if (!sprSlider.isValueChanging()) {
+				secondsPerRevolution = newValue.doubleValue();
+				cubeRotator.setSecondsPerRevolution(secondsPerRevolution);
+				// }
+			}
+
+		});
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override
 	public void start(Stage stage) {
 //		displayJavaVersionInfo();
-		
+
 		this.stage = stage;
 
 		Scene scene = setUp2DView();
@@ -579,75 +676,25 @@ public class PhotoCube extends Application {
 
 		// collect image files for the first time
 		runImageChooser();
-		
+
 		// set up to replace those images on the regular
-		faceReplacementAnimator =
-				new FaceReplacementAnimator(new ImageReplacer(cube));
+		faceReplacementAnimator = new FaceReplacementAnimator(new ImageReplacer(cube));
 		faceReplacementAnimator.start();
-	}
-
-	/**
-	 * Set up the 2D content.
-	 * @return the Scene.
-	 */
-	protected Scene setUp2DView() {
-		// initialize the scene controller
-		Scene scene = null;
-
-		try {
-			scene = loadSceneFromFXML();
-		} catch (IOException e) {
-			e.printStackTrace();
-
-			// there is no point in continuing; report failure
-			System.exit(1);
-		}
-
-		// attach a tooltip to the slider
-		Slider sprSlider = photoCubeController.getSecsPerRevSlider();
-		sprSlider.setTooltip(
-				new Tooltip(Double.toString(DEFAULTSECONDSPERREVOLUTION)));
-
-		// propagate slider value changes to fields
-		DoubleProperty sprSliderValueProperty = sprSlider.valueProperty();
-
-		sprSliderValueProperty.addListener(new ChangeListener<Number>() {
-
-			@Override
-			public void changed(
-					ObservableValue<? extends Number> observable,
-					Number oldValue, Number newValue) {
-				sprSlider.setTooltip(
-						new Tooltip(newValue.toString()));
-
-				//		        if (!sprSlider.isValueChanging()) {
-				secondsPerRevolution = newValue.doubleValue();
-				cubeRotator.setSecondsPerRevolution(secondsPerRevolution);
-				//		        }
-			}
-
-		});
-
-		supportImageChooserButton();
-		supportStopRotationButton();
-		supportRotateButton();
-		return scene;
 	}
 
 	protected void supportImageChooserButton() {
 		Button imageChooserButton = photoCubeController.getImageChooserButton();
 
-		imageChooserButton.setOnAction(
-				new EventHandler<javafx.event.ActionEvent>() {
+		imageChooserButton.setOnAction(new EventHandler<javafx.event.ActionEvent>() {
 
-					@Override
-					public void handle(javafx.event.ActionEvent event) {
+			@Override
+			public void handle(javafx.event.ActionEvent event) {
 
 //						System.out.println("imageChooserButton pressed");
 
-						runImageChooser();
-					}
-				});
+				runImageChooser();
+			}
+		});
 	}
 
 	protected void supportRotateButton() {
@@ -657,14 +704,6 @@ public class PhotoCube extends Application {
 
 			@Override
 			public void handle(javafx.event.ActionEvent event) {
-				/*
-				double newRotation = (cube.getRotate() + 10.0) % 360.0;
-
-				System.out.println("button pressed; newRotation == " + newRotation);
-
-				cube.setRotate(newRotation);
-				 */
-
 				if (cubeRotator == null) {
 					cubeRotator = new CubeRotator(cube, 60.0, yRot);
 				}
@@ -679,18 +718,17 @@ public class PhotoCube extends Application {
 	protected void supportStopRotationButton() {
 		Button stopRotationButton = photoCubeController.getStopRotationButton();
 
-		stopRotationButton.setOnAction(
-				new EventHandler<javafx.event.ActionEvent>() {
+		stopRotationButton.setOnAction(new EventHandler<javafx.event.ActionEvent>() {
 
-					@Override
-					public void handle(javafx.event.ActionEvent event) {
+			@Override
+			public void handle(javafx.event.ActionEvent event) {
 
-						if (cubeRotator == null) {
-							cubeRotator = new CubeRotator(cube, 60.0, yRot);
-						}
+				if (cubeRotator == null) {
+					cubeRotator = new CubeRotator(cube, 60.0, yRot);
+				}
 
-						cubeRotator.stop();
-					}
-				});
+				cubeRotator.stop();
+			}
+		});
 	}
 }
