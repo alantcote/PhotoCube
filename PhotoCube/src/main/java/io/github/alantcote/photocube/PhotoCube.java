@@ -51,8 +51,8 @@ public class PhotoCube extends Application {
 	 * A class that provides access to replace images on faces.
 	 */
 	public class ImageReplacer {
-		protected int lastFaceIndex = 0;
 		protected Cube cube;
+		protected int lastFaceIndex = 0;
 
 		public ImageReplacer(Cube cube) {
 			super();
@@ -456,32 +456,10 @@ public class PhotoCube extends Application {
 		
 	}
 
-	@Override
-	public void start(Stage stage) {
-//		displayJavaVersionInfo();
-		
-		this.stage = stage;
-
-		// initialize the scene controller
-		Scene scene = null;
-
-		try {
-			scene = loadSceneFromFXML();
-		} catch (IOException e) {
-			e.printStackTrace();
-
-			// there is no point in continuing; report failure
-			System.exit(1);
-		}
-
-		// set up the image chooser
-		buildImageChooser(stage);
-
-		if (imageChooser == null) {
-			// there is no point in continuing; report failure
-			System.exit(2);
-		}
-
+	/**
+	 * Finish setting up the 3D content.
+	 */
+	protected void setUp3DView() {
 		// Create the cube
 		cube = createCube();
 		
@@ -526,7 +504,7 @@ public class PhotoCube extends Application {
 			        
 			        if (imageDisplay == null) {
 			        	try {
-							imageDisplay = new ImageDisplay(stage);
+							imageDisplay = new ImageDisplay(this.stage);
 						} catch (IOException e1) {
 							System.err.println(e1.getLocalizedMessage());
 							e1.printStackTrace();
@@ -554,8 +532,78 @@ public class PhotoCube extends Application {
 		kidList.add(cube);
 
 		cubeRotator = new CubeRotator(cube, DEFAULTSECONDSPERREVOLUTION, yRot);
+		
+		// embed the 3D pieces in a SubScene.
+		SubScene subScene = new SubScene(root3D, 800, 700, true,
+				SceneAntialiasing.BALANCED);
+		subScene.setFill(Color.rgb(30, 30, 40));
+		
+		// set up a better camera
+		PerspectiveCamera camera = new PerspectiveCamera(true);
+		camera.setNearClip(0.1);
+		camera.setFarClip(10000);
+		camera.setTranslateZ(-1500); // pull back far enough to see the whole cube
+		root3D.getChildren().remove(photoCubeController.getPerspectiveCamera());
+		subScene.setCamera(camera);
+		photoCubeController.setPerspectiveCamera(camera); // remember the camera
+		
+		// put the 3D objects under control of a SubScene.
+		
+		subScene.setFill(Color.rgb(30, 30, 40));
+		outerBorderPane.setCenter(subScene);
+	}
 
-		// attach a tooltip to the slider (how will it get updated?)
+	@Override
+	public void start(Stage stage) {
+//		displayJavaVersionInfo();
+		
+		this.stage = stage;
+
+		Scene scene = setUp2DView();
+
+		// set up the image chooser
+		buildImageChooser(stage);
+
+		if (imageChooser == null) {
+			// there is no point in continuing; report failure
+			System.exit(2);
+		}
+
+		setUp3DView();
+
+		stage.setTitle("Photo Cube");
+		stage.setScene(scene);
+
+		// open the main window
+		stage.show();
+
+		// collect image files for the first time
+		runImageChooser();
+		
+		// set up to replace those images on the regular
+		faceReplacementAnimator =
+				new FaceReplacementAnimator(new ImageReplacer(cube));
+		faceReplacementAnimator.start();
+	}
+
+	/**
+	 * Set up the 2D content.
+	 * @return the Scene.
+	 */
+	protected Scene setUp2DView() {
+		// initialize the scene controller
+		Scene scene = null;
+
+		try {
+			scene = loadSceneFromFXML();
+		} catch (IOException e) {
+			e.printStackTrace();
+
+			// there is no point in continuing; report failure
+			System.exit(1);
+		}
+
+		// attach a tooltip to the slider
 		Slider sprSlider = photoCubeController.getSecsPerRevSlider();
 		sprSlider.setTooltip(
 				new Tooltip(Double.toString(DEFAULTSECONDSPERREVOLUTION)));
@@ -583,39 +631,7 @@ public class PhotoCube extends Application {
 		supportImageChooserButton();
 		supportStopRotationButton();
 		supportRotateButton();
-		
-		// embed the 3D pieces in a SubScene.
-		SubScene subScene = new SubScene(root3D, 800, 700, true,
-				SceneAntialiasing.BALANCED);
-		subScene.setFill(Color.rgb(30, 30, 40));
-		
-		// set up a better camera
-		PerspectiveCamera camera = new PerspectiveCamera(true);
-		camera.setNearClip(0.1);
-		camera.setFarClip(10000);
-		camera.setTranslateZ(-1500); // pull back far enough to see the whole cube
-		root3D.getChildren().remove(photoCubeController.getPerspectiveCamera());
-		subScene.setCamera(camera);
-		photoCubeController.setPerspectiveCamera(camera); // remember the camera
-		
-		// put the 3D objects under control of a SubScene.
-		
-		subScene.setFill(Color.rgb(30, 30, 40));
-		outerBorderPane.setCenter(subScene);
-
-		stage.setTitle("Photo Cube");
-		stage.setScene(scene);
-
-		// open the main window
-		stage.show();
-
-		// collect image files for the first time
-		runImageChooser();
-		
-		// set up to replace those images on the regular
-		faceReplacementAnimator =
-				new FaceReplacementAnimator(new ImageReplacer(cube));
-		faceReplacementAnimator.start();
+		return scene;
 	}
 
 	protected void supportImageChooserButton() {
