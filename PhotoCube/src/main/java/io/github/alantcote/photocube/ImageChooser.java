@@ -11,7 +11,6 @@ import io.github.alantcote.fxutilities.javafx.scene.control.PathTreeView;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.MultipleSelectionModel;
