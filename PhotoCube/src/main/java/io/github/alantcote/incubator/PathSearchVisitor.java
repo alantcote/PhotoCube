@@ -9,6 +9,7 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 
+import io.github.alantcote.incubator.ImageLoader.LoadResult;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.scene.image.Image;
 
@@ -108,49 +109,69 @@ public class PathSearchVisitor extends SimpleFileVisitor<Path> {
 	 * @param file The file to distribute.
 	 * @throws IOException If the file cannot be distributed.
 	 */
+	// there must be a way to refactor this to make it more readable!
 	protected void distribute(Path file) throws IOException {
 		if (file == null) {
 			throw new NullPointerException("file is null");
 		}
 
 		// assume that file specifies a usable image file
-		
 		try {
 			URI imageURI = file.toUri();
-			Image image = new Image(imageURI.toString(), IMAGEWIDTH,
-					IMAGEHEIGHT, true, false);
+//			Image image = new Image(imageURI.toString(), IMAGEWIDTH,
+//					IMAGEHEIGHT, true, false);
+			LoadResult loadResult = 
+					ImageLoader.loadWithWarningCapture(imageURI.toString());
 			
-			if (image.isError() || image.getException() != null) {
+//			if (image.isError() || image.getException() != null) {
+//				System.err.println("\r\nError loading " + file);
+//				
+//				increment(otherCount);
+			if (loadResult.isError) {
 				System.err.println("\r\nError loading " + file);
 				
 				increment(otherCount);
-			} else {
-				double width = image.getWidth();
-				double height = image.getHeight();
+				
+				return;
+			} else if (loadResult.exception != null) {
+				System.err.println("\r\nException loading " + file);
+				System.err.println(loadResult.exception.getLocalizedMessage());
+				loadResult.exception.printStackTrace();
+				
+				increment(otherCount);
+				
+				return;
+			} else if (loadResult.warning != null) {
+				System.err.println("\r\nWarning loading " + file);
+				System.err.println(loadResult.warning);
+			}
+			
+			Image image = loadResult.image;
+			double width = image.getWidth();
+			double height = image.getHeight();
 
-				increment(imageCount);
-				
-				boolean isPortrait = height > width;
-				String relativeFileName =
-						file.toString().substring(sourceDir.length());
-				String destFileName = landscapeDir + relativeFileName;
-				
-				if (isPortrait) {
-					destFileName = portraitDir + relativeFileName;
-				}
-				
-				Path destPath = Path.of(destFileName);
-				Path parentPath = destPath.getParent();
-				
-//				System.out.println(file.toString() + " --> " + destFileName);
-				Files.createDirectories(parentPath);
-				Files.copy(file, destPath, StandardCopyOption.COPY_ATTRIBUTES);
-				
-				if (isPortrait) {
-					increment(portraitCount);
-				} else {
-					increment(landscapeCount);
-				}
+			increment(imageCount);
+			
+			boolean isPortrait = height > width;
+			String relativeFileName =
+					file.toString().substring(sourceDir.length());
+			String destFileName = landscapeDir + relativeFileName;
+			
+			if (isPortrait) {
+				destFileName = portraitDir + relativeFileName;
+			}
+			
+			Path destPath = Path.of(destFileName);
+			Path parentPath = destPath.getParent();
+			
+//			System.out.println(file.toString() + " --> " + destFileName);
+			Files.createDirectories(parentPath);
+			Files.copy(file, destPath, StandardCopyOption.COPY_ATTRIBUTES);
+			
+			if (isPortrait) {
+				increment(portraitCount);
+			} else {
+				increment(landscapeCount);
 			}
 		} catch (IllegalArgumentException e) {
 			// file does not specify a usable image file
